@@ -4,10 +4,12 @@ use (
 	./contracts
 	./pkg
 	./services/account
+	./services/antifraud
 	./services/api-gateway
 	./services/auth
 	./services/customer
 	./services/document
 	./services/kyc
 	./services/ledger
+	./services/notification
 )

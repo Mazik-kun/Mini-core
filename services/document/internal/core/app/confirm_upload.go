@@ -62,10 +62,7 @@ func (uc *ConfirmUploadUseCase) ConfirmUpload(ctx context.Context, in ConfirmUpl
 	if err != nil {
 		return domain.Document{}, fmt.Errorf("read object head: %w", err)
 	}
-
-	if err != nil {
-		return domain.Document{}, fmt.Errorf("read object head: %w", err)
-	}
+	
 	contentType, err := domain.DetectContentType(head)
 	if err != nil {
 		return domain.Document{}, uc.reject(ctx, doc, contentType, info.SizeBytes, err)

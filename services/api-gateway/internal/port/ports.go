@@ -9,7 +9,7 @@ import (
 
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/types/known/emptypb"
-
+	afv1 "github.com/Mazik-kun/mini-core/contracts/gen/bank/antifraud/v1"
 	accountv1 "github.com/Mazik-kun/mini-core/contracts/gen/bank/account/v1"
 	authv1 "github.com/Mazik-kun/mini-core/contracts/gen/bank/auth/v1"
 	customerv1 "github.com/Mazik-kun/mini-core/contracts/gen/bank/customer/v1"
@@ -75,6 +75,7 @@ type AccountClient interface {
 	GetBalance(ctx context.Context, in *accountv1.GetBalanceRequest, opts ...grpc.CallOption) (*accountv1.GetBalanceResponse, error)
 	OpenAccount(ctx context.Context, in *accountv1.OpenAccountRequest, opts ...grpc.CallOption) (*accountv1.Account, error)
 	CloseAccount(ctx context.Context, in *accountv1.CloseAccountRequest, opts ...grpc.CallOption) (*accountv1.Account, error)
+    BlockAccount(ctx context.Context, req *accountv1.BlockAccountRequest, opts ...grpc.CallOption) (*accountv1.Account, error)
 }
 
 type LedgerClient interface {
@@ -83,4 +84,9 @@ type LedgerClient interface {
 	Deposit(ctx context.Context, in *ledgerv1.DepositRequest, opts ...grpc.CallOption) (*ledgerv1.Transaction, error)
 	GetTransaction(ctx context.Context, in *ledgerv1.GetTransactionRequest, opts ...grpc.CallOption) (*ledgerv1.Transaction, error)
 	ListTransactions(ctx context.Context, in *ledgerv1.ListTransactionsRequest, opts ...grpc.CallOption) (*ledgerv1.ListTransactionsResponse, error)
+}
+
+type AntifraudClient interface {
+	ListRules(ctx context.Context, req *afv1.ListRulesRequest, opts ...grpc.CallOption) (*afv1.ListRulesResponse, error)
+	UpdateRule(ctx context.Context, req *afv1.UpdateRuleRequest, opts ...grpc.CallOption) (*afv1.Rule, error)
 }

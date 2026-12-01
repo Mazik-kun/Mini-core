@@ -17,6 +17,8 @@ type Config struct {
 
 	KafkaBrokers []string
 	KafkaTopic string
+
+	AntifraudGRPCAddr string
 }
 
 func Load() (*Config, error) {
@@ -31,6 +33,7 @@ func Load() (*Config, error) {
 		DatabaseURL: os.Getenv("LEDGER_DATABASE_URL"),
 		KafkaBrokers: splitCSV(getEnv("LEDGER_KAFKA_BROKERS", "localhost:9092")),
 		KafkaTopic: getEnv("LEDGER_KAFKA_TOPIC", "ledfer.events"),
+		AntifraudGRPCAddr: getEnv("LEDGER_ANTIFRAUD_GRPC_ADDR", "antifraud:50058"),
 	}
 
 	if cfg.DatabaseURL == "" {

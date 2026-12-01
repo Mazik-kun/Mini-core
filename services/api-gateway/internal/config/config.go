@@ -25,6 +25,7 @@ type Config struct {
 	KYCGRPCAddr      string
 	AccountGRPCAddr string
 	LedgerGRPCAddr string
+	AntifraudGRPCAddr string
 	GRPCTLS          bool
 	GRPCTimeout      time.Duration
 
@@ -93,6 +94,7 @@ func Load() (*Config, error) {
 		KYCGRPCAddr:      getEnv("GATEWAY_KYC_GRPC_ADDR", "kyc:50055"),
 		AccountGRPCAddr: getEnv("GATEWAY_ACCOUNT_GRPC_ADDR", "account:50056"),
 		LedgerGRPCAddr: getEnv("GATEWAY_LEDGER_GRPC_ADDR", "ledger:50057"),
+		AntifraudGRPCAddr: getEnv("GATEWAY_ANTIFRAUD_GRPC_ADDR", "antifraud:50058"),
 		GRPCTLS:          boolean("GATEWAY_GRPC_TLS", false),
 		GRPCTimeout:      dur("GATEWAY_GRPC_TIMEOUT", 5*time.Second),
 

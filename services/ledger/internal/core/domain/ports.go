@@ -10,7 +10,7 @@ import (
 
 type LedgerRepository interface {
 	GetTransactionByIdempotencyKey(ctx context.Context, key string) (Transaction, error)
-	
+
 	LockBalances(ctx context.Context, tx pgx.Tx, accountIDs []uuid.UUID) (map[uuid.UUID]Balance, error)
 
 	CreateTransaction(ctx context.Context, tx pgx.Tx, t Transaction) error
@@ -21,10 +21,14 @@ type LedgerRepository interface {
 	GetBalance(ctx context.Context, accountID uuid.UUID) (Balance, error)
 
 	ListTransactions(ctx context.Context, accountID uuid.UUID, fromTime, toTime pgtype.Timestamptz, limit, offset int32) ([]Transaction, error)
-	// GetTransactionByID возвращает транзакцию с проводками; ErrTransactionNotFound, если нет.
 	GetTransactionByID(ctx context.Context, id uuid.UUID) (Transaction, error)
 }
 
 type AccountClient interface {
-	GetAccount(ctx context.Context, accountID uuid.UUID) (currency string, status string, err error)
+	// GetAccount возвращает валюту, статус и customer_id — customer_id нужен для outbox-события.
+	GetAccount(ctx context.Context, accountID uuid.UUID) (currency string, status string, customerID string, err error)
+}
+
+type AntifraudClient interface {
+	CheckTransfer(ctx context.Context, from, to uuid.UUID, amount int64, currency string) (verdict string, reasons []string, err error)
 }

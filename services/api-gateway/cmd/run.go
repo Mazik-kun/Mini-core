@@ -14,12 +14,12 @@ import (
 	"golang.org/x/sync/errgroup"
 	"google.golang.org/grpc"
 	healthpb "google.golang.org/grpc/health/grpc_health_v1"
-
 	"github.com/Mazik-kun/mini-core/services/api-gateway/internal/config"
 	httpserver "github.com/Mazik-kun/mini-core/services/api-gateway/internal/inbound/http"
 	"github.com/Mazik-kun/mini-core/services/api-gateway/internal/inbound/http/handlers"
 	"github.com/Mazik-kun/mini-core/services/api-gateway/internal/observability"
 	"github.com/Mazik-kun/mini-core/services/api-gateway/internal/outbound/accountgrpc"
+	"github.com/Mazik-kun/mini-core/services/api-gateway/internal/outbound/antifraudgrpc"
 	"github.com/Mazik-kun/mini-core/services/api-gateway/internal/outbound/authgrpc"
 	"github.com/Mazik-kun/mini-core/services/api-gateway/internal/outbound/customergrpc"
 	"github.com/Mazik-kun/mini-core/services/api-gateway/internal/outbound/documentgrpc"
@@ -89,6 +89,13 @@ func run(ctx context.Context, cfg *config.Config, log *slog.Logger) error {
 		return err
 	}
 
+	antifraudOpts := dial
+	antifraudOpts.Addr = cfg.AntifraudGRPCAddr
+	antifraudClient, err := antifraudgrpc.New(antifraudOpts)
+	if err != nil {
+		return err
+	}
+	antifraudHandler := handlers.NewAntifraud(antifraudClient)
 
 	defer func() {
 		for name, closeFn := range map[string]func() error{
@@ -147,6 +154,7 @@ func run(ctx context.Context, cfg *config.Config, log *slog.Logger) error {
 		KYC:      handlers.NewKYC(kycClient),
 		Account: handlers.NewAccount(accountClient, ledgerClient),
 		Ledger: handlers.NewLedger(ledgerClient, accountClient),
+		Antifraud: antifraudHandler,
 		Health:      health,
 		JWKS:        jwksCache,
 		UserLimiter: userLimiter,

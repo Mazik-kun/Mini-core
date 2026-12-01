@@ -4,11 +4,12 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/google/uuid"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 
 	accountv1 "github.com/Mazik-kun/mini-core/contracts/gen/bank/account/v1"
-	"github.com/google/uuid"
+	"github.com/Mazik-kun/mini-core/services/ledger/internal/core/domain"
 )
 
 type Client struct {
@@ -23,13 +24,12 @@ func New(addr string) (*Client, error) {
 	return &Client{cli: accountv1.NewAccountServiceClient(conn)}, nil
 }
 
-func (c *Client) GetAccount(ctx context.Context, accountID uuid.UUID) (string, string, error) {
-	resp, err := c.cli.GetAccount(ctx, &accountv1.GetAccountRequest{
-		AccountId: accountID.String(),
-	})
+func (c *Client) GetAccount(ctx context.Context, accountID uuid.UUID) (string, string, string, error) {
+	resp, err := c.cli.GetAccount(ctx, &accountv1.GetAccountRequest{AccountId: accountID.String()})
 	if err != nil {
-		return "", "", err
+		return "", "", "", err
 	}
-	// Возвращаем валюту и статус (например, "GEL", "ACCOUNT_STATUS_ACTIVE")
-	return resp.Currency, resp.Status.String(), nil
+	return resp.Currency, resp.Status.String(), resp.CustomerId, nil
 }
+
+var _ domain.AccountClient = (*Client)(nil)

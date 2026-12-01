@@ -178,7 +178,9 @@ func toGRPCError(err error) error {
 		return status.Error(codes.InvalidArgument, err.Error())
 	case errors.Is(err, domain.ErrTransactionNotFound):
 		return status.Error(codes.NotFound, err.Error())
+	case errors.Is(err, domain.ErrTransactionDeclined):
+    return status.Error(codes.FailedPrecondition, err.Error())
 	default:
-		return status.Error(codes.Internal, "internal server error")
+		return status.Errorf(codes.Internal, "internal: %v", err)
 	}
 }

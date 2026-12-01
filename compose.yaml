@@ -112,7 +112,7 @@ services:
     command:
       - |
         set -e
-        for srv in auth customer document kyc account ledger; do
+          for srv in auth customer document kyc account ledger antifraud notification; do
           echo "==> migrations: $$srv"
           goose -dir /services/$$srv/migrations postgres "postgres://$$POSTGRES_USER:$$POSTGRES_PASSWORD@postgres:5432/$${srv}_db?sslmode=disable" up
         done
@@ -258,7 +258,27 @@ services:
         condition: service_started
       redis:
         condition: service_healthy
+      antifraud:
+        condition: service_started
 
+  antifraud:
+    <<: *app
+    build: { context: ., target: service, args: { SERVICE_NAME: antifraud } }
+    container_name: mini-core-antifraud
+    ports: ["50058:50058"]
+    depends_on:
+      migrate:    { condition: service_completed_successfully }
+      kafka-init: { condition: service_completed_successfully }
+      redis:      { condition: service_healthy }
+
+  notification:
+    <<: *app
+    build: { context: ., target: service, args: { SERVICE_NAME: notification } }
+    container_name: mini-core-notification
+    ports: ["50059:50059"]
+    depends_on:
+      migrate:    { condition: service_completed_successfully }
+      kafka-init: { condition: service_completed_successfully }
 volumes:
   postgres_data:
   redis_data:

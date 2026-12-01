@@ -16,10 +16,11 @@ import (
 	"google.golang.org/grpc/status"
 
 	ledgerv1 "github.com/Mazik-kun/mini-core/contracts/gen/bank/ledger/v1"
+	kafkaPkg "github.com/Mazik-kun/mini-core/pkg/kafka"
 	grpcserver "github.com/Mazik-kun/mini-core/services/ledger/internal/adapters/inbound"
 	accountgrpc "github.com/Mazik-kun/mini-core/services/ledger/internal/adapters/outbound/accountgrpc"
+	"github.com/Mazik-kun/mini-core/services/ledger/internal/adapters/outbound/antifraudgrpc"
 	"github.com/Mazik-kun/mini-core/services/ledger/internal/adapters/outbound/kafka"
-	kafkaPkg "github.com/Mazik-kun/mini-core/pkg/kafka"
 	"github.com/Mazik-kun/mini-core/services/ledger/internal/adapters/outbound/postgres"
 	"github.com/Mazik-kun/mini-core/services/ledger/internal/adapters/outbound/postgres/db"
 	"github.com/Mazik-kun/mini-core/services/ledger/internal/config"
@@ -44,11 +45,18 @@ func run(ctx context.Context, cfg *config.Config, log *slog.Logger) error {
 		return fmt.Errorf("account grpc: %w", err)
 	}
 
-	transferUC := app.NewTransferUseCase(pool, ledgerRepo, accountClient)
+	afCli, err := antifraudgrpc.New(cfg.AntifraudGRPCAddr)
+	if err != nil { 
+		return fmt.Errorf("antifraud grpc: %w", err) 
+	}
+	
+	transferUC := app.NewTransferUseCase(pool, ledgerRepo, accountClient, afCli)
 	depositUC := app.NewDepositUseCase(pool, ledgerRepo, accountClient)
 	balanceUC := app.NewGetBalanceUseCase(ledgerRepo)
 	listUC := app.NewListTransactionsUseCase(ledgerRepo)
 	getTxUC := app.NewGetTransactionUseCase(ledgerRepo)
+
+
 	
 	outboxWorker := kafka.NewOutboxWorker(queries, cfg.KafkaBrokers, cfg.KafkaTopic, log)
 	// 4. gRPC Сервер
